@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="REAVM mark">
+  <rect width="256" height="256" rx="52" fill="#0a0d12"/>
+  <g stroke="#e8b06a" stroke-width="7" fill="none" stroke-linecap="square">
+    <path d="M64 44h-20v20M192 44h20v20M64 212h-20v-20M192 212h20v-20"/>
+  </g>
+  <g stroke="#5fd0e8" stroke-opacity="0.45" stroke-width="2">
+    <path d="M44 128h168M128 44v168"/>
+  </g>
+  <path d="M78 186L178 70" stroke="#f4f6f8" stroke-width="9" stroke-linecap="round"/>
+  <rect x="146" y="86" width="52" height="52" fill="none" stroke="#e8b06a" stroke-width="5"/>
+</svg>
