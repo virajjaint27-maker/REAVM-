@@ -4,7 +4,7 @@
 
 # REAVM
 
-**Reverse-engineer images and video into reusable visual recipes for AI filmmaking.**
+🎬 **Reverse-engineer images and video into reusable visual recipes for AI filmmaking.**
 
 REAVM is an open-source visual analysis and prompt-engineering toolkit. Measure a reference
 image or video frame, create a look card and swap plan, and compare generated renders for
@@ -25,7 +25,7 @@ generator; REAVM does not generate images or video itself.
 
 ---
 
-> **The same look, your characters. 95% of the frame, 100% yours.**
+> ✨ **The same look, your characters. 95% of the frame, 100% yours.**
 >
 > Not "exact." Anyone promising you exact is selling something. Exact dies on the first
 > render. 95% of a look with your own cast is a film.
@@ -34,20 +34,20 @@ generator; REAVM does not generate images or video itself.
 
 ## Visual walkthrough: from reference to result
 
-A real example of transferring a dark-fantasy look to a new idea. The screenshots show the
+🎥 A real example of transferring a dark-fantasy look to a new idea. The screenshots show the
 journey from reference to a generated **still image**, not a finished video. The full look card
 and swap plan are not visible in these screenshots.
 
 ### Step 1 — Find a look you want to carry over
 
-Start with a reference. Here, a knight, a looming creature, electric-blue light and fog set the
+🖼️ Start with a reference. Here, a knight, a looming creature, electric-blue light and fog set the
 dark-fantasy direction.
 
 <img src="assets/walkthrough/01-reference.jpg" alt="Dark-fantasy reference: a knight beneath a horned creature, blue lightning and fog" width="400">
 
 ### Step 2 — Share your references and goal
 
-Give REAVM your reference frames and explain what you're making. In this example, the creator
+📎 Give REAVM your reference frames and explain what you're making. In this example, the creator
 shared seven screenshots and asked for the same kind of visuals and environment for an AI
 dark-fantasy video.
 
@@ -55,7 +55,7 @@ dark-fantasy video.
 
 ### Step 3 — Get the look card and swap plan
 
-REAVM turns the visual analysis into a **look card** (the recipe and its invariants) and a
+📋 REAVM turns the visual analysis into a **look card** (the recipe and its invariants) and a
 **swap plan** (what to keep and how to introduce your own subject). The screenshot shows the
 beginning of each document; it does not show the complete files.
 
@@ -63,21 +63,21 @@ beginning of each document; it does not show the complete files.
 
 ### Step 4 — Ask for a generation prompt
 
-Attach your look card and swap plan, name your image or video tool, and describe your idea.
+✍️ Attach your look card and swap plan, name your image or video tool, and describe your idea.
 Ask the assistant to follow the recipe and its invariants when writing the prompt.
 
 <img src="assets/walkthrough/04-prompt-template.jpg" alt="Example request for a generation prompt using a look card, swap plan, tool and video idea" width="550">
 
 ### Step 5 — Bring your own idea
 
-Here the creator attached the documents and reference images, then asked for **a knight riding
+🐉 Here the creator attached the documents and reference images, then asked for **a knight riding
 a big black dragon** in the same visual world.
 
 <img src="assets/walkthrough/05-new-idea.jpg" alt="Conversation with the idea of a knight riding a big black dragon" width="400">
 
 ### Step 6 — See the result
 
-The generated still shows the new knight and dragon under a blue moon, above a dark forest.
+🌙 The generated still shows the new knight and dragon under a blue moon, above a dark forest.
 Use the result as a starting point; to check for visual drift, compare a render against your
 reference using the [verify loop](#the-verify-loop).
 
@@ -87,7 +87,7 @@ reference using the [verify loop](#the-verify-loop).
 
 ## The 100 hours
 
-You saw a shot. You loved it. You spent a hundred hours guessing at prompts, rewatching,
+⏳ You saw a shot. You loved it. You spent a hundred hours guessing at prompts, rewatching,
 squinting at stills — and the thing you got back was *almost* right in a way you couldn't
 name.
 
@@ -108,13 +108,13 @@ generator ships.
 
 | | |
 |---|---|
-| **Measures before it describes** | Palette in hex with coverage %, luminance percentiles, warmth ratio, saturation *by band*, grain σ, edge density, composition weight. Prose that contradicts the numbers gets rewritten. |
-| **Reads in layers, in order** | Light explains shadow, shadow explains form, form explains material. Out of order, you confabulate. |
-| **Tags every claim** | `[SEEN]` · `[INFERRED]` · `[GUESS]`. A guess is never dressed as a fact. |
-| **Names the invariants** | 3–5 things that, if broken, mean it's no longer this image — each with a *"breaks into →"* so you know what failure looks like before you burn a render. |
-| **Separates cast from stage** | What must stay, what you swap, and the **hidden stage**: the shadow, reflection, silhouette edge and occupancy that exist only *because of* the cast. |
-| **Lints its own output** | A spec language with a grammar deserves a validator. Cards that don't pass don't ship. |
-| **Verifies** | Bring your render back. Palette distance, luminance curve, key direction, occupancy. Patches the card where it drifted. |
+| 📏 **Measures before it describes** | Palette in hex with coverage %, luminance percentiles, warmth ratio, saturation *by band*, grain σ, edge density, composition weight. Prose that contradicts the numbers gets rewritten. |
+| 🧅 **Reads in layers, in order** | Light explains shadow, shadow explains form, form explains material. Out of order, you confabulate. |
+| 🏷️ **Tags every claim** | `[SEEN]` · `[INFERRED]` · `[GUESS]`. A guess is never dressed as a fact. |
+| 🔒 **Names the invariants** | 3–5 things that, if broken, mean it's no longer this image — each with a *"breaks into →"* so you know what failure looks like before you burn a render. |
+| 🎭 **Separates cast from stage** | What must stay, what you swap, and the **hidden stage**: the shadow, reflection, silhouette edge and occupancy that exist only *because of* the cast. |
+| ✅ **Lints its own output** | A spec language with a grammar deserves a validator. Cards that don't pass don't ship. |
+| 🔍 **Verifies** | Bring your render back. Palette distance, luminance curve, key direction, occupancy. Patches the card where it drifted. |
 
 ---
 
@@ -130,7 +130,7 @@ $ python3 scripts/measure.py reference.png
   grain sigma    0.0101   edge density 0.0529
 ```
 
-Two of those numbers are doing all the work:
+🔎 Two of those numbers are doing all the work:
 
 - **`saturation: shadows 0.61 / highs 0.21`** — the colour lives in the dark and dies in the
   bright. That's inverted from almost every night shot, and it's the whole signature.
@@ -145,7 +145,7 @@ before the model was allowed to describe.
 
 ## The verify loop
 
-The part that makes it a tool instead of a prompt pack. Your render comes back wrong:
+🔁 The part that makes it a tool instead of a prompt pack. Your render comes back wrong:
 
 ```console
 $ python3 scripts/compare.py render.png --source reference.png
@@ -180,12 +180,12 @@ diagnosis.
 git clone https://github.com/virajjaint27-maker/REAVM-.git
 ```
 
-Then talk to it:
+💬 Then talk to it:
 
 > *"reverse engineer this frame"* · *"make my shot look like this clip"* ·
 > *"what's the recipe for this video"* · *"same look, different character"*
 
-**Requirements:** Python 3.9+, `Pillow`, `numpy`. Nothing else. No API keys, no network calls,
+🧰 **Requirements:** Python 3.9+, `Pillow`, `numpy`. Nothing else. No API keys, no network calls,
 nothing to leak. `ffmpeg` and `yt-dlp` only if you want video and links.
 
 ```bash
@@ -211,7 +211,7 @@ make check          # the full suite: instrument, linter, verify loop, refusal p
         └──────────┘   └──────────┘   └──────────┘
 ```
 
-Four artifacts, three operations:
+🗂️ Four artifacts, three operations:
 
 | artifact | what it is |
 |---|---|
@@ -232,7 +232,7 @@ It never does "combine the best of both." That sentence has no procedure, so it 
 
 ## What it refuses
 
-A tool that serves everyone serves nobody. REAVM will not:
+🚫 A tool that serves everyone serves nobody. REAVM will not:
 
 - **Analyse frames it didn't see.** No card from a title, caption, or thumbnail description.
 - **Fake precision.** No film stocks, no lens brands, no `8k masterpiece` tokens. If the text
@@ -247,11 +247,11 @@ A tool that serves everyone serves nobody. REAVM will not:
 
 ## Who this is for
 
-- **AI filmmakers** who need the look across six shots without it drifting
-- **Small brand studios** whose product looks pasted into someone else's world
-- **Creative directors** who have to explain a reference without pointing at it
-- **Photography and film students** with taste and no vocabulary
-- **Prompt collectors** whose library rots every model update
+- 🎬 **AI filmmakers** who need the look across six shots without it drifting
+- 🛍️ **Small brand studios** whose product looks pasted into someone else's world
+- 🎨 **Creative directors** who have to explain a reference without pointing at it
+- 📷 **Photography and film students** with taste and no vocabulary
+- 📚 **Prompt collectors** whose library rots every model update
 
 **Not for:** one-click filters, frame-for-frame copying, text-critical work, or anyone without
 a reference. Also: it will give you a *look*, never a real person's likeness.
@@ -322,7 +322,7 @@ docs/                        architecture + FAQ
 
 ## Contributing
 
-Issues and PRs are welcome — `good first issue` is a real label here, and every contribution
+🤝 Issues and PRs are welcome — `good first issue` is a real label here, and every contribution
 gets a reply. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; the bar is `make check` passing
 and one worked example.
 
@@ -339,7 +339,7 @@ point. **Trade cards, not prompts.**
 
 <br>
 
-**If this saves you a hundred hours, star it so the next creator finds it.**
+⭐ **If this saves you a hundred hours, star it so the next creator finds it.**
 
 <br>
 
