@@ -119,7 +119,7 @@ diagnosis.
 ## Install
 
 ```bash
-git clone https://github.com/virajjaint/reavm.git ~/.claude/skills/reavm
+git clone https://github.com/virajjaint27-maker/REAVM-.git
 ```
 
 Then talk to it:
@@ -258,7 +258,7 @@ docs/                        architecture + FAQ
 >
 > If it saves you a hundred hours, the only thing I ask is that you post the look card.
 
-— **Viraj Jaint**, founder · [@virajjaint](https://github.com/virajjaint)
+— **Viraj Jaint**, founder · [@virajjaint](https://github.com/virajjaint27-maker)
 
 ---
 
