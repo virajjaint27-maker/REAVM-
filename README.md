@@ -14,7 +14,7 @@
 [![PRs](https://img.shields.io/badge/PRs-welcome-000000?style=flat-square)](CONTRIBUTING.md)
 [![Stars](https://img.shields.io/github/stars/virajjaint/reavm?style=flat-square&color=000000)](https://github.com/virajjaint/reavm/stargazers)
 
-[The problem](#the-100-hours) · [What it does](#what-it-does) · [60-second demo](#60-second-demo) · [Install](#install) · [How it works](#how-it-works) · [Who it's for](#who-this-is-for) · [Contributing](#contributing)
+[Visual walkthrough](#visual-walkthrough-from-reference-to-result) · [The problem](#the-100-hours) · [What it does](#what-it-does) · [60-second demo](#60-second-demo) · [Install](#install) · [How it works](#how-it-works) · [Who it's for](#who-this-is-for) · [Contributing](#contributing)
 
 </div>
 
@@ -24,6 +24,59 @@
 >
 > Not "exact." Anyone promising you exact is selling something. Exact dies on the first
 > render. 95% of a look with your own cast is a film.
+
+---
+
+## Visual walkthrough: from reference to result
+
+A real example of transferring a dark-fantasy look to a new idea. The screenshots show the
+journey from reference to a generated **still image**, not a finished video. The full look card
+and swap plan are not visible in these screenshots.
+
+### Step 1 — Find a look you want to carry over
+
+Start with a reference. Here, a knight, a looming creature, electric-blue light and fog set the
+dark-fantasy direction.
+
+<img src="assets/walkthrough/01-reference.jpg" alt="Dark-fantasy reference: a knight beneath a horned creature, blue lightning and fog" width="400">
+
+### Step 2 — Share your references and goal
+
+Give REAVM your reference frames and explain what you're making. In this example, the creator
+shared seven screenshots and asked for the same kind of visuals and environment for an AI
+dark-fantasy video.
+
+<img src="assets/walkthrough/02-share-references.jpg" alt="Conversation showing seven reference screenshots and a request for dark-fantasy visuals" width="400">
+
+### Step 3 — Get the look card and swap plan
+
+REAVM turns the visual analysis into a **look card** (the recipe and its invariants) and a
+**swap plan** (what to keep and how to introduce your own subject). The screenshot shows the
+beginning of each document; it does not show the complete files.
+
+<img src="assets/walkthrough/03-look-card-swap-plan.jpg" alt="Partial previews of the moonlit dark-fantasy swap plan and look card" width="400">
+
+### Step 4 — Ask for a generation prompt
+
+Attach your look card and swap plan, name your image or video tool, and describe your idea.
+Ask the assistant to follow the recipe and its invariants when writing the prompt.
+
+<img src="assets/walkthrough/04-prompt-template.jpg" alt="Example request for a generation prompt using a look card, swap plan, tool and video idea" width="550">
+
+### Step 5 — Bring your own idea
+
+Here the creator attached the documents and reference images, then asked for **a knight riding
+a big black dragon** in the same visual world.
+
+<img src="assets/walkthrough/05-new-idea.jpg" alt="Conversation with the idea of a knight riding a big black dragon" width="400">
+
+### Step 6 — See the result
+
+The generated still shows the new knight and dragon under a blue moon, above a dark forest.
+Use the result as a starting point; to check for visual drift, compare a render against your
+reference using the [verify loop](#the-verify-loop).
+
+<img src="assets/walkthrough/06-final-result.jpg" alt="Generated image of a knight riding a black dragon over a moonlit forest" width="400">
 
 ---
 
