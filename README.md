@@ -4,7 +4,12 @@
 
 # REAVM
 
-**Reverse-engineer any video, photo, or link into a recipe someone can actually cook from.**
+**Reverse-engineer images and video into reusable visual recipes for AI filmmaking.**
+
+REAVM is an open-source visual analysis and prompt-engineering toolkit. Measure a reference
+image or video frame, create a look card and swap plan, and compare generated renders for
+visual drift. Use the recipes with your own characters and your choice of image or video
+generator; REAVM does not generate images or video itself.
 
 [![Version](https://img.shields.io/badge/version-1.0.0-000000?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-000000?style=flat-square)](LICENSE)
