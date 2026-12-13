@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from measure import edge_density, grain_sigma, kmeans, load, luma  # noqa: E402
+from measure import edge_density, grain_sigma, kmeans, load, luma, mass_centroid  # noqa: E402
 
 # tolerance bands: (pass, warn) -- past warn is DRIFT
 TOL = {
@@ -55,16 +55,23 @@ def palette_distance(src_rgb: np.ndarray, ren_rgb: np.ndarray) -> tuple[float, l
     s_c, s_n = kmeans(src_rgb)
     r_c, r_n = kmeans(ren_rgb)
     s_lab, r_lab = srgb_to_lab(s_c), srgb_to_lab(r_c)
+    # Transport colour mass, not just nearest centres: proportions matter.
+    distances = np.sqrt(((s_lab[:, None, :] - r_lab[None, :, :]) ** 2).sum(-1))
+    remaining_s, remaining_r = s_n.copy(), r_n.copy()
     total, rows = 0.0, []
-    for i, (lab, cov) in enumerate(zip(s_lab, s_n)):
-        d = np.sqrt(((r_lab - lab) ** 2).sum(-1))
-        j = int(d.argmin())
-        total += float(d[j]) * float(cov)
+    for index in np.argsort(distances, axis=None):
+        i, j = np.unravel_index(index, distances.shape)
+        amount = min(remaining_s[i], remaining_r[j])
+        if amount <= 0:
+            continue
+        remaining_s[i] -= amount
+        remaining_r[j] -= amount
+        total += float(distances[i, j] * amount)
         rows.append({
             "source_hex": "#%02x%02x%02x" % tuple(int(round(c * 255)) for c in s_c[i]),
             "nearest_render_hex": "#%02x%02x%02x" % tuple(int(round(c * 255)) for c in r_c[j]),
-            "deltaE": round(float(d[j]), 1),
-            "coverage": round(float(cov), 3),
+            "deltaE": round(float(distances[i, j]), 1),
+            "coverage": round(float(amount), 3),
         })
     rows.sort(key=lambda r: -r["coverage"] * r["deltaE"])
     return round(total, 1), rows
@@ -84,11 +91,7 @@ def detect(rgb: np.ndarray) -> dict:
     azimuth = float(np.degrees(np.arctan2(-(cy - 0.5), cx - 0.5)))
 
     # occupancy proxy: edge-weighted mass centroid
-    gy, gx = np.gradient(L)
-    wgt = np.hypot(gx, gy) * (0.25 + L)
-    tot = wgt.sum()
-    mx = float((wgt * np.mgrid[0:h, 0:w][1]).sum() / tot / (w - 1)) if tot > 0 else 0.5
-    my = float((wgt * np.mgrid[0:h, 0:w][0]).sum() / tot / (h - 1)) if tot > 0 else 0.5
+    mx, my = mass_centroid(L)
 
     mx_c = rgb.max(-1); mn_c = rgb.min(-1)
     sat = np.where(mx_c > 1e-6, (mx_c - mn_c) / np.maximum(mx_c, 1e-6), 0.0)
@@ -125,13 +128,19 @@ def main() -> int:
             print(f"  ! cannot read {p}", file=sys.stderr)
             return 2
 
-    s_rgb, r_rgb = load(args.source), load(args.render)
+    try:
+        s_rgb, r_rgb = load(args.source), load(args.render)
+    except (OSError, ValueError) as exc:
+        print(f"  ! cannot decode input: {exc}", file=sys.stderr)
+        return 2
     s, r = detect(s_rgb), detect(r_rgb)
     dE, palette_rows = palette_distance(s_rgb, r_rgb)
 
     checks = {
+        "aspect": (abs(r["aspect"] / s["aspect"] - 1), (0.02, 0.05)),
+        "grain": (abs(r["grain"] - s["grain"]), (0.01, 0.025)),
         "palette": (dE, TOL["palette"]),
-        "luminance": (abs(r["p"]["p50"] - s["p"]["p50"]), TOL["luminance"]),
+        "luminance": (max(abs(r["p"][q] - s["p"][q]) for q in s["p"]), TOL["luminance"]),
         "contrast": (abs(r["contrast"] - s["contrast"]), TOL["contrast"]),
         "warmth": (abs(r["warmth"] - s["warmth"]), TOL["warmth"]),
         "saturation": (max(abs(r["saturation"][k] - s["saturation"][k]) for k in s["saturation"]), TOL["saturation"]),
@@ -180,11 +189,13 @@ def main() -> int:
     if drift:
         print(f"\n  DRIFT — patch the card, don't rewrite it:")
         patches = {
+            "aspect": "restore the reference aspect ratio before comparing composition",
+            "grain": "texture residual changed: inspect noise, compression and detail before adjusting grain",
             "palette": "colour family moved: restate the measured hex + coverage in ## COLOUR and name the accent explicitly",
             "luminance": ("render is brighter -> restore crushed blacks / darker gamma" if r["p"]["p50"] > s["p"]["p50"]
                           else "render is darker -> lift mid-tone gamma, the light is being under-served"),
             "contrast": ("contrast compressed: hard shadows went soft" if r["contrast"] < s["contrast"]
-                         else "contrast pushed: fill has crept into the shadow side"),
+                         else "contrast pushed: check for darker shadows or brighter highlights"),
             "warmth": ("render cooled -> restate highlight warmth in ## TONE" if r["warmth"] < s["warmth"]
                        else "render warmed -> restate the shadow colour in ## COLOUR"),
             "saturation": "saturation band moved: check whether shadows or highlights are carrying the colour",
@@ -195,7 +206,7 @@ def main() -> int:
             print(f"    - {k}: {patches[k]}")
         print(f"\n  {len(drift)} axis/axes out of tolerance. Patch, re-render, compare again.")
     else:
-        print(f"\n  within tolerance on all axes. The card is doing its job.")
+        print(f"\n  No DRIFT detected by these proxies; WARN axes still need review. This is not visual proof.")
 
     print()
     return 1 if drift else 0
