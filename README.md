@@ -346,3 +346,11 @@ point. **Trade cards, not prompts.**
 `measure` · `commit` · `verify` · `repeat`
 
 </div>
+
+---
+
+The real magic that nobody has told: the dark fantasy Scale is here in free!
+
+[https://github.com/virajjaint27-maker/dark-fantasy-skill](https://github.com/virajjaint27-maker/dark-fantasy-skill)
+
+🧙🏻🔮🌌
