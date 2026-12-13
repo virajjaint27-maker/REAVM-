@@ -11,7 +11,9 @@ will confabulate.
 **Photo or screenshot:** straight in. Note the pixel dimensions immediately — they set the
 fidelity ceiling.
 
-**Video:** sample ~1 frame per second, up to 20 frames. Always include: first frame, last
+**Video:** sample ~1 frame per second, up to 20 frames. The extraction script samples
+only the start of the clip and does not guarantee shot coverage. Inspect and supplement
+the samples manually. Always include: first frame, last
 frame, and one frame from each visually distinct shot. Pick the *key frame* — the one that
 best represents the look — and say which one it is. The card describes the key frame;
 the shot list describes the rest.
@@ -38,7 +40,9 @@ shadows/mids/highlights, grain sigma, edge density, and mass centroid position o
 
 - **p50 under ~0.10** → the frame is mostly black. Anything you say must survive that.
   "Bright and airy" is now a contradiction, not an opinion.
-- **p95 well under 0.85** → highlights never peak. Highlights are being held, not blown.
+- **p95 well under 0.85** → at least 95% of samples lie below that level.
+  The brightest 5% can still clip; inspect p99 and the actual highlight pixels before
+  claiming held highlights or a soft shoulder.
 - **Saturation higher in shadows than highlights** → the shadows are carrying the colour.
   This is the most commonly missed measurement, and it's usually the signature of the look.
 - **Warmth R:B above ~1.5** → distinctly warm overall. Below ~1.1 → neutral to cool.

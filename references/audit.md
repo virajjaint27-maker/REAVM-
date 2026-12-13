@@ -10,8 +10,9 @@ own draft. Fix silently; never ship a known contradiction with a disclaimer.
    If prose and numbers disagree, the prose is wrong.
 3. **Palette ↔ tone.** Do the stated black point and rolloff match the measured percentile
    spread? Clipped highlights are a claim about the histogram.
-4. **Speculars ↔ roughness.** Wet floor means mirror-like reflections. Rough concrete
-   means diffuse. You cannot have both in the same plane.
+4. **Speculars ↔ roughness.** Wetness can strengthen reflections; roughness controls their sharpness. Wet rough
+   concrete can show both a diffuse base and broad specular reflections. Check the actual
+   highlight shapes instead of treating these material properties as mutually exclusive.
 5. **Geometry ↔ camera.** Does the stated distance and height actually produce the observed
    occlusion and convergence? A compressed background needs distance.
 6. **Invariants ↔ card.** Is each invariant genuinely supported by `[SEEN]` or `[INFERRED]`

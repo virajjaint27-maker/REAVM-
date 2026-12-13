@@ -18,14 +18,15 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 K = 6
 WORK = 240  # analysis downscale; photography is not needed to count colours
 
 
 def load(path: Path) -> np.ndarray:
-    im = Image.open(path)
+    with Image.open(path) as source:
+        im = ImageOps.exif_transpose(source).copy()
     if im.mode in ("RGBA", "LA", "P"):
         im = im.convert("RGBA")
         bg = Image.new("RGBA", im.size, (0, 0, 0, 255))
@@ -46,13 +47,15 @@ def kmeans(pixels: np.ndarray, k: int = K, iters: int = 12) -> tuple[np.ndarray,
     """Plain numpy k-means, seeded for reproducibility."""
     flat = pixels.reshape(-1, 3)
     rng = np.random.default_rng(7)
-    centres = flat[rng.choice(len(flat), size=k, replace=False)]
+    k = min(k, len(flat))
+    centres = flat[rng.choice(len(flat), size=k, replace=False)].copy()
     for _ in range(iters):
         d = ((flat[:, None, :] - centres[None, :, :]) ** 2).sum(-1)
         label = d.argmin(1)
         for i in range(k):
             if (label == i).any():
                 centres[i] = flat[label == i].mean(0)
+    label = ((flat[:, None, :] - centres[None, :, :]) ** 2).sum(-1).argmin(1)
     counts = np.bincount(label, minlength=k) / len(flat)
     order = np.argsort(-counts)
     return centres[order], counts[order]
@@ -66,21 +69,27 @@ def grain_sigma(gray: np.ndarray) -> float:
     return float(np.median(np.abs(resid - np.median(resid))) * 1.4826 / 255.0)
 
 
+def gradients(gray: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Singleton dimensions have no spatial derivative, not an error."""
+    return tuple(np.gradient(gray, axis=axis) if gray.shape[axis] > 1
+                 else np.zeros_like(gray) for axis in (0, 1))
+
+
 def edge_density(gray: np.ndarray) -> float:
-    gy, gx = np.gradient(gray)
+    gy, gx = gradients(gray)
     return float(np.mean(np.hypot(gx, gy)))
 
 
 def mass_centroid(gray: np.ndarray) -> tuple[float, float]:
     """Where visual weight sits -- edge energy weighted brightness."""
-    gy, gx = np.gradient(gray)
+    gy, gx = gradients(gray)
     w = np.hypot(gx, gy) * (0.25 + gray)
     total = w.sum()
     if total <= 0:
         return 0.5, 0.5
     h, wid = gray.shape
     ys, xs = np.mgrid[0:h, 0:wid]
-    return float((w * xs).sum() / total / (wid - 1)), float((w * ys).sum() / total / (h - 1))
+    return float((w * xs).sum() / total / max(wid - 1, 1)), float((w * ys).sum() / total / max(h - 1, 1))
 
 
 def saturation_bands(rgb: np.ndarray) -> dict:
@@ -110,10 +119,11 @@ def measure(path: Path) -> dict:
         "top" if cy < 1 / 3 else "bottom" if cy > 2 / 3 else "middle"
     )
 
+    w, h, aspect = size_and_aspect(path)
     return {
         "file": str(path),
-        "aspect": None,
-        "size": None,
+        "aspect": aspect,
+        "size": f"{w}x{h}",
         "palette": [
             {"hex": "#%02x%02x%02x" % tuple(int(round(c * 255)) for c in centre),
              "coverage": round(float(cov), 3)}
@@ -134,7 +144,7 @@ def measure(path: Path) -> dict:
 
 def size_and_aspect(path: Path) -> tuple[int, int, str]:
     with Image.open(path) as im:
-        w, h = im.size
+        w, h = ImageOps.exif_transpose(im).size
     from math import gcd
     g = gcd(w, h)
     return w, h, f"{w // g}:{h // g}"
@@ -160,11 +170,18 @@ def main() -> int:
     args = ap.parse_args()
 
     results = []
+    failed = False
     for path in args.paths:
         if not path.exists():
             print(f"  ! cannot see {path} -- refusing to guess", file=sys.stderr)
+            failed = True
             continue
-        m = measure(path)
+        try:
+            m = measure(path)
+        except (OSError, ValueError, Image.DecompressionBombError) as exc:
+            print(f"  ! cannot measure {path}: {exc}", file=sys.stderr)
+            failed = True
+            continue
         w, h, aspect = size_and_aspect(path)
         m["size"], m["aspect"] = f"{w}x{h}", aspect
         results.append(m)
@@ -173,7 +190,7 @@ def main() -> int:
 
     if args.json:
         print(json.dumps(results, indent=2))
-    return 0 if results else 1
+    return 0 if results and not failed else 1
 
 
 if __name__ == "__main__":

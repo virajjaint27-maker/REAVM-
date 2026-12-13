@@ -41,17 +41,16 @@ BANNED = [
 BANNED_RE = [(p, re.compile(p, re.I)) for p in BANNED]
 LENS_RE = re.compile(r"\b\d{2,3}\s?mm\s?(f/|f\b)", re.I)
 
-PLACEHOLDER = re.compile(r"<\s*[a-z][^>]*>|\b0\.0\b|\bYYYY-MM-DD\b|\bTODO\b|\bTBD\b")
+PLACEHOLDER = re.compile(r"<\s*[a-z][^>]*>|\bYYYY-MM-DD\b|\bTODO\b|\bTBD\b")
 EXEMPT_PREFIX = ("#", ">", "|", "---", "```", "*fidelity", "diff:", "merge:")
 MAX_BODY_LINES = 60
 
 
 def split_front_matter(text: str) -> tuple[dict, list[str]]:
-    if not text.startswith("---"):
+    match = re.match(r"\A---[ \t]*\r?\n(.*?)^---[ \t]*\r?$", text, re.M | re.S)
+    if not match:
         return {}, text.splitlines()
-    parts = text.split("---", 2)
-    if len(parts) < 3:
-        return {}, text.splitlines()
+    parts = ("", match.group(1), text[match.end():])
     fm = {}
     for line in parts[1].splitlines():
         if ":" in line and not line.strip().startswith("#"):
@@ -67,7 +66,7 @@ def kind_of(fm: dict) -> str:
         return "swap"
     if "reavm_delta" in fm:
         return "delta"
-    if fm.get("mode", "").strip() in ("hybrid", "transfer"):
+    if fm.get("mode", "").strip() == "hybrid":
         return "merge"
     if "reavm" in fm:
         return "card"
@@ -101,9 +100,18 @@ def check_card(text: str, fm: dict, body: list[str]) -> list[str]:
         errors.append("frontmatter: fidelity is still a placeholder")
     if re.search(r"overall:\s*0\.0\b", fid):
         errors.append("frontmatter: fidelity.overall is 0.0 — score it, don't stub it")
-    for m in re.finditer(r"(\w+):\s*([0-9.]+)", fid):
-        if not 0.0 <= float(m.group(2)) <= 1.0:
-            errors.append(f"frontmatter: fidelity.{m.group(1)} is outside 0–1")
+    scores = re.findall(r"(\w+):\s*([^,}\s]+)", fid)
+    if not scores:
+        errors.append("frontmatter: fidelity must contain numeric layer scores")
+    for key, value in scores:
+        try:
+            score = float(value)
+        except ValueError:
+            score = float("nan")
+        if not 0.0 <= score <= 1.0:
+            errors.append(f"frontmatter: fidelity.{key} is not a number in 0–1")
+    if fm.get("mode") not in ("single", "transfer", "hybrid", "series"):
+        errors.append("frontmatter: invalid mode")
 
     content = [ln for ln in body if ln.strip()]
     if len(content) > MAX_BODY_LINES:
@@ -133,16 +141,20 @@ def check_card(text: str, fm: dict, body: list[str]) -> list[str]:
     inv = re.search(r"^##\s+INVARIANTS\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S)
     if inv:
         items = re.findall(r"^\s*\d+\.\s+.+$", inv.group(1), re.M)
-        if len(items) < 3:
-            errors.append(f"invariants: {len(items)} found, need at least 3")
+        if not 3 <= len(items) <= 5:
+            errors.append(f"invariants: {len(items)} found, need 3–5")
         for it in items:
-            if "break" not in it.lower():
+            if "[GUESS]" in it:
+                errors.append("invariants: a [GUESS] cannot be an invariant")
+            if not re.search(r"breaks into\s*(?:→|->)", it, re.I):
                 errors.append(f"invariants: no 'breaks into ->' half -> {it.strip()[:60]}")
                 break
     else:
         errors.append("invariants: block not found")
 
     assets = re.search(r"^##\s+ASSETS\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S)
+    if not assets:
+        errors.append("assets: missing `## ASSETS` block")
     if assets:
         rows = [ln for ln in assets.group(1).splitlines() if ln.strip().startswith("-")]
         if not rows:
@@ -154,8 +166,9 @@ def check_card(text: str, fm: dict, body: list[str]) -> list[str]:
         if len(rows) > 12:
             errors.append(f"assets: {len(rows)} items, cap is 12 — select, don't enumerate")
 
+    prose = "\n".join(body)
     for pattern, rx in BANNED_RE:
-        m = rx.search(text)
+        m = rx.search(prose)
         if m:
             errors.append(f"banned: '{m.group(0)}' -> {pattern}")
     m = LENS_RE.search(text)
@@ -225,6 +238,12 @@ def lint(path: Path) -> tuple[str, list[str]]:
         errors = CHECKERS[kind](text, fm, body) if kind == "card" else CHECKERS[kind](text, fm)
     else:
         errors = CHECKERS[kind](text, fm)
+    # Unfinished documents of every recognized type must fail closed.
+    for key, value in fm.items():
+        if not value or PLACEHOLDER.search(value) or value in ('""', "''", "null", "~"):
+            errors.append(f"frontmatter: unresolved `{key}`")
+    if any(PLACEHOLDER.search(line) for line in body):
+        errors.append("placeholder: unresolved body content")
     return kind, errors
 
 
@@ -237,7 +256,11 @@ def main() -> int:
         if not path.exists():
             print(f"  ! cannot read {path}", file=sys.stderr)
             return 2
-        kind, errors = lint(path)
+        try:
+            kind, errors = lint(path)
+        except (OSError, UnicodeError) as exc:
+            print(f"  ! cannot read {path}: {exc}", file=sys.stderr)
+            return 2
         if kind == "other":
             print(f"\n  SKIP  {path}  (not a REAVM document)")
         elif errors:
